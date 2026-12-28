@@ -151,20 +151,20 @@ const AdminReports = () => {
       {/* Reports Table Card */}
       <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800/90 dark:bg-[#141313]">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
+          <table className="block w-full text-left lg:table lg:border-collapse">
+            <thead className="hidden lg:table-header-group">
               <tr className="border-b border-zinc-200/80 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:text-zinc-400">
-                <th className="px-4 py-3">Entities</th>
-                <th className="px-4 py-3">Reason & content</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-3 py-3 xl:px-4">Entities</th>
+                <th className="px-3 py-3 xl:px-4">Reason & content</th>
+                <th className="px-3 py-3 xl:px-4">Status</th>
+                <th className="px-3 py-3 text-right xl:px-4">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-zinc-100 text-xs dark:divide-zinc-800/70">
+            <tbody className="block divide-y divide-zinc-100 text-xs lg:table-row-group dark:divide-zinc-800/70">
               {reports.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-14 text-center">
+                <tr className="block lg:table-row">
+                  <td colSpan={4} className="block px-4 py-14 text-center lg:table-cell">
                     <div className="mx-auto flex max-w-xs flex-col items-center justify-center text-center">
                       <span className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                         <CheckCircle2 className="h-4 w-4 stroke-[1.75]" />
@@ -189,13 +189,13 @@ const AdminReports = () => {
                   return (
                     <tr
                       key={report._id}
-                      className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40"
+                      className="block space-y-3 p-4 transition-colors hover:bg-zinc-50/80 lg:table-row lg:space-y-0 lg:p-0 dark:hover:bg-zinc-900/40"
                     >
                       {/* Reporter -> Target */}
-                      <td className="px-4 py-3.5 align-top">
+                      <td className="block min-w-0 p-0 lg:table-cell lg:px-3 lg:py-3.5 lg:align-top xl:px-4">
                         <div className="flex flex-wrap items-center gap-3">
                           {/* Reporter */}
-                          <div className="min-w-0">
+                          <div className="min-w-0 max-w-full">
                             <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                               Reporter
                             </span>
@@ -204,11 +204,11 @@ const AdminReports = () => {
                                 {reporterName.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">
+                                <p className="break-words font-medium text-zinc-900 lg:truncate dark:text-zinc-100">
                                   {reporterName}
                                 </p>
                                 {report.reporter?.email && (
-                                  <p className="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                                  <p className="break-all font-mono text-[10px] text-zinc-500 lg:break-normal lg:truncate dark:text-zinc-400">
                                     {report.reporter.email}
                                   </p>
                                 )}
@@ -219,7 +219,7 @@ const AdminReports = () => {
                           <ArrowRight className="h-3.5 w-3.5 shrink-0 stroke-[1.75] text-zinc-400 dark:text-zinc-600" />
 
                           {/* Target */}
-                          <div className="min-w-0">
+                          <div className="min-w-0 max-w-full">
                             <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                               Target
                             </span>
@@ -228,10 +228,10 @@ const AdminReports = () => {
                                 {targetName.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">
+                                <p className="break-words font-medium text-zinc-900 lg:truncate dark:text-zinc-100">
                                   {targetName}
                                 </p>
-                                <p className="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                                <p className="break-all font-mono text-[10px] text-zinc-500 lg:break-normal lg:truncate dark:text-zinc-400">
                                   {targetEmail}
                                 </p>
                               </div>
@@ -241,11 +241,11 @@ const AdminReports = () => {
                       </td>
 
                       {/* Reason & Message Snippet */}
-                      <td className="max-w-md px-4 py-3.5 align-top">
+                      <td className="block min-w-0 max-w-full p-0 lg:table-cell lg:max-w-md lg:px-3 lg:py-3.5 lg:align-top xl:px-4">
                         <div className="space-y-2">
                           <div className="flex items-start gap-1.5">
                             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 stroke-[1.75] text-zinc-500 dark:text-zinc-400" />
-                            <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">
+                            <p className="min-w-0 break-words leading-relaxed text-zinc-800 dark:text-zinc-200">
                               {report.reason}
                             </p>
                           </div>
@@ -256,29 +256,39 @@ const AdminReports = () => {
                                 <MessageSquare className="h-3 w-3 stroke-[1.75]" />
                                 <span>Reported message</span>
                               </div>
-                              <p className="truncate text-[11px] italic text-zinc-600 dark:text-zinc-400">
+                              <p className="break-words text-[11px] italic text-zinc-600 lg:truncate dark:text-zinc-400">
                                 "{report.reportedMessage.text}"
                               </p>
                             </div>
                           )}
 
-                          <p className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+                          <p className="break-all font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
                             ID: {report._id}
                           </p>
                         </div>
                       </td>
 
                       {/* Status */}
-                      <td className="px-4 py-3.5 align-top">
+                      <td className="block p-0 lg:table-cell lg:px-3 lg:py-3.5 lg:align-top xl:px-4">
                         {getStatusBadge(report.status)}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-4 py-3.5 text-right align-top">
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                      <td className="block border-t border-zinc-100 p-0 pt-2.5 lg:table-cell lg:border-t-0 lg:px-3 lg:py-3.5 lg:pt-3.5 lg:text-right lg:align-top xl:px-4 dark:border-zinc-800/70">
+                        <div className="flex flex-wrap items-center justify-start gap-1.5 lg:justify-end">
                           <button
                             type="button"
                             disabled={Boolean(analysisLoading[report._id])}
+                            title={
+                              analysisLoading[report._id]
+                                ? "Analyzing report..."
+                                : "Analyze report with AI"
+                            }
+                            aria-label={
+                              analysisLoading[report._id]
+                                ? "Analyzing report..."
+                                : "Analyze report with AI"
+                            }
                             aria-busy={Boolean(analysisLoading[report._id])}
                             aria-expanded={Boolean(
                               expandedPanels[report._id] &&
@@ -288,17 +298,21 @@ const AdminReports = () => {
                             )}
                             aria-controls={`analysis-${report._id}`}
                             onClick={() => handleAnalyze(report._id)}
-                            className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-zinc-200/90 bg-white px-2 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+                            className="inline-flex h-7 w-auto shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md border border-zinc-200/90 bg-white px-2 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60 lg:w-7 lg:px-0 xl:w-auto xl:px-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
                           >
                             {analysisLoading[report._id] ? (
                               <>
                                 <Loader2 className="h-3 w-3 animate-spin stroke-[1.75]" />
-                                <span>Analyzing...</span>
+                                <span className="lg:hidden xl:inline">
+                                  Analyzing...
+                                </span>
                               </>
                             ) : (
                               <>
                                 <Sparkles className="h-3 w-3 stroke-[1.75]" />
-                                <span>Analyze</span>
+                                <span className="lg:hidden xl:inline">
+                                  Analyze
+                                </span>
                               </>
                             )}
                           </button>
