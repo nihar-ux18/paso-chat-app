@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAdminStore } from "../store/useAdminStore";
+import ReportAnalysisPanel from "../components/admin/ReportAnalysisPanel";
 import {
   AlertCircle,
   ArrowRight,
@@ -10,13 +11,18 @@ import {
   Loader2,
   MessageSquare,
   ShieldAlert,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 
 const AdminReports = () => {
   const {
     reports,
+    reportAnalyses,
+    analysisLoading,
+    analysisErrors,
     getReports,
+    analyzeReport,
     updateReportStatus,
     banUserFromReport,
     deleteReportedMessage,
@@ -25,10 +31,55 @@ const AdminReports = () => {
   } = useAdminStore();
 
   const [filter, setFilter] = useState("");
+  const [expandedPanels, setExpandedPanels] = useState({});
+  const [scrollTarget, setScrollTarget] = useState(null);
 
   useEffect(() => {
     getReports(filter);
   }, [filter, getReports]);
+
+  useEffect(() => {
+    if (!scrollTarget) return;
+
+    const panel = document.getElementById(`analysis-${scrollTarget.reportId}`);
+    if (!panel) return;
+
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    panel.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [scrollTarget]);
+
+  const handleAnalyze = (reportId) => {
+    if (analysisLoading[reportId]) return;
+
+    setExpandedPanels((prev) => ({ ...prev, [reportId]: true }));
+    analyzeReport(reportId);
+    setScrollTarget((prev) => ({ reportId, seq: (prev?.seq || 0) + 1 }));
+  };
+
+  const handleClosePanel = (reportId) => {
+    setExpandedPanels((prev) => {
+      if (!(reportId in prev)) return prev;
+      const next = { ...prev };
+      delete next[reportId];
+      return next;
+    });
+  };
+
+  const visibleAnalysisReports = reports.filter((report) => {
+    const id = report._id;
+    return (
+      Boolean(expandedPanels[id]) &&
+      (Boolean(analysisLoading[id]) ||
+        Boolean(reportAnalyses[id]) ||
+        Boolean(analysisErrors[id]))
+    );
+  });
 
   const getStatusBadge = (status) => {
     const styles = {
@@ -225,6 +276,33 @@ const AdminReports = () => {
                       {/* Actions */}
                       <td className="px-4 py-3.5 text-right align-top">
                         <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            disabled={Boolean(analysisLoading[report._id])}
+                            aria-busy={Boolean(analysisLoading[report._id])}
+                            aria-expanded={Boolean(
+                              expandedPanels[report._id] &&
+                                (analysisLoading[report._id] ||
+                                  reportAnalyses[report._id] ||
+                                  analysisErrors[report._id])
+                            )}
+                            aria-controls={`analysis-${report._id}`}
+                            onClick={() => handleAnalyze(report._id)}
+                            className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border border-zinc-200/90 bg-white px-2 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+                          >
+                            {analysisLoading[report._id] ? (
+                              <>
+                                <Loader2 className="h-3 w-3 animate-spin stroke-[1.75]" />
+                                <span>Analyzing...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="h-3 w-3 stroke-[1.75]" />
+                                <span>Analyze</span>
+                              </>
+                            )}
+                          </button>
+
                           {report.status === "pending" ? (
                             <div className="inline-flex items-center gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-1 dark:border-zinc-800 dark:bg-zinc-900/50">
                               <button
@@ -291,6 +369,23 @@ const AdminReports = () => {
           </table>
         </div>
       </div>
+
+      {/* AI Moderation Analysis Panels (outside table scroll for narrow screens) */}
+      {visibleAnalysisReports.length > 0 && (
+        <div className="min-w-0 space-y-4">
+          {visibleAnalysisReports.map((report) => (
+            <ReportAnalysisPanel
+              key={report._id}
+              reportId={report._id}
+              reportReason={report.reason}
+              analysis={reportAnalyses[report._id]}
+              isLoading={Boolean(analysisLoading[report._id])}
+              error={analysisErrors[report._id]}
+              onClose={() => handleClosePanel(report._id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
